@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>✨ 今日抽签 / 塔罗</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#2a125a;
+      --card:#141a2e;
+      --card2:#1a2340;
+      --text:#eef2ff;
+      --muted:rgba(238,242,255,.72);
+      --line:rgba(255,255,255,.12);
+      --glow: rgba(122,92,255,.55);
+      --accent:#7a5cff;
+      --accent2:#ff77c8;
+      --good:#5CFFB6;
+      --warn:#FFD36B;
+      --bad:#FF6B8B;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC","Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(900px 600px at 20% 15%, rgba(122,92,255,.35), transparent 55%),
+        radial-gradient(700px 520px at 80% 20%, rgba(255,119,200,.25), transparent 55%),
+        radial-gradient(900px 700px at 50% 100%, rgba(92,255,182,.12), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:28px 16px 40px;
+    }
+    header{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:8px;
+    }
+    h1{
+      font-size:22px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+    .panel{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media (max-width:860px){
+      .panel{grid-template-columns:1fr;}
+    }
+    .box{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.28);
+      overflow:hidden;
+    }
+    .box .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .hd .left{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .controls{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    button, select, input{
+      font: inherit;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      padding:9px 11px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .06s ease, border-color .2s ease, background .2s ease;
+      user-select:none;
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+    .btn:hover{ border-color: rgba(255,255,255,.22); background: rgba(0,0,0,.28); }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(122,92,255,.85), rgba(255,119,200,.65));
+      border-color: rgba(255,255,255,.18);
+      box-shadow: 0 8px 22px rgba(122,92,255,.25);
+    }
+    .btn.primary:hover{
+      box-shadow: 0 10px 28px rgba(122,92,255,.3);
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+    .grid{
+      padding:14px;
+      display:grid;
+      gap:14px;
+    }
+    .cardArea{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:center;
+    }
+    @media (max-width:700px){
+      .cardArea{grid-template-columns:1fr;}
+    }
+    .deck{
+      position:relative;
+      height:260px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:16px;
+      background: radial-gradient(600px 260px at 50% 30%, rgba(255,255,255,.08), transparent 60%);
+      border:1px dashed rgba(255,255,255,.14);
+      overflow:hidden;
+    }
+    .spark{
+      position:absolute;
+      inset:-50%;
+      background: conic-gradient(from 180deg, transparent, rgba(122,92,255,.25), transparent, rgba(255,119,200,.2), transparent);
+      filter: blur(10px);
+      animation: spin 8s linear infinite;
+      opacity:.85;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .tarot{
+      width:160px;
+      height:220px;
+      border-radius:18px;
+      background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(0,0,0,.2));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 18px 45px rgba(0,0,0,.35), 0 0 50px var(--glow);
+      position:relative;
+      transform-style:preserve-3d;
+      perspective:900px;
+    }
+    .tarot .front, .tarot .back{
+      position:absolute; inset:0;
+      border-radius:18px;
+      backface-visibility:hidden;
+      display:flex; flex-direction:column;
+      justify-content:center; align-items:center;
+      padding:14px;
+      text-align:center;
+    }
+    .tarot .back{
+      background:
+        radial-gradient(90px 90px at 20% 30%, rgba(255,255,255,.16), transparent 60%),
+        radial-gradient(100px 120px at 80% 70%, rgba(255,119,200,.18), transparent 60%),
+        linear-gradient(135deg, rgba(122,92,255,.35), rgba(0,0,0,.25));
+      transform: rotateY(0deg);
+    }
+    .sigil{
+      width:78px;height:78px;border-radius:20px;
+      border:1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.18);
+      display:grid; place-items:center;
+      margin-bottom:10px;
+      box-shadow: inset 0 0 28px rgba(255,255,255,.08);
+    }
+    .sigil span{ font-size:34px; filter: drop-shadow(0 0 14px rgba(255,255,255,.15)); }
+    .back .mini{ color:var(--muted); font-size:12px; line-height:1.4; }
+
+    .tarot .front{
+      background:
+        radial-gradient(120px 120px at 50% 20%, rgba(92,255,182,.12), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.25));
+      transform: rotateY(180deg);
+      gap:8px;
+    }
+    .pill{
+      display:inline-flex;
+      padding:6px 10px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      border-radius:999px;
+      color: var(--muted);
+      font-size:12px;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      max-width:100%;
+    }
+    .pill b{ color: var(--text); font-weight:600; }
+    .front .name{
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:.2px;
+      margin-top:6px;
+    }
+    .front .desc{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+      padding:0 6px;
+    }
+    .front .advice{
+      border-top:1px solid rgba(255,255,255,.14);
+      padding-top:10px;
+      margin-top:6px;
+      color: rgba(238,242,255,.88);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .flip{
+      animation: flip 900ms cubic-bezier(.2,.9,.2,1) forwards;
+    }
+    @keyframes flip{
+      0%{ transform: rotateY(0deg) translateY(0); }
+      40%{ transform: rotateY(30deg) translateY(-6px); }
+      100%{ transform: rotateY(180deg) translateY(0); }
+    }
+    .shake{
+      animation: shake 420ms ease-in-out;
+    }
+    @keyframes shake{
+      0%,100%{ transform: translateX(0); }
+      20%{ transform: translateX(-6px); }
+      40%{ transform: translateX(6px); }
+      60%{ transform: translateX(-4px); }
+      80%{ transform: translateX(4px); }
+    }
+
+    .side{
+      padding:14px;
+      display:grid;
+      gap:12px;
+    }
+    .row{
+      display:grid;
+      gap:8px;
+    }
+    label{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .field{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    select, input[type="text"]{
+      flex:1;
+      min-width:160px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      padding:10px 11px;
+      border-radius:12px;
+      outline:none;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .history{
+      max-height:220px;
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      background: rgba(0,0,0,.16);
+    }
+    .hitem{
+      padding:10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      margin-bottom:8px;
+    }
+    .hitem:last-child{ margin-bottom:0; }
+    .hmeta{
+      display:flex; justify-content:space-between; gap:10px;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+    .hmain{
+      font-size:13px;
+      line-height:1.55;
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background: rgba(0,0,0,.7);
+      color: var(--text);
+      border:1px solid rgba(255,255,255,.16);
+      padding:10px 12px;
+      border-radius:12px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+      font-size:13px;
+      z-index:99;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(-6px);
+    }
+    footer{
+      margin-top:16px;
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+    }
+    a{ color: rgba(238,242,255,.86); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>✨ 今日抽签 / 塔罗</h1>
+        <div class="sub">一个可放到 GitHub Pages 的小网页：抽一张卡，给她一个小惊喜（可改文案/卡牌）。</div>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="btnSound" title="音效开关">🔈 音效：开</button>
+        <button class="btn" id="btnShare" title="分享/复制链接">🔗 分享</button>
+        <button class="btn" id="btnReset" title="清空历史">🧹 清空</button>
+      </div>
+    </header>
+
+    <div class="panel">
+      <!-- Left: Card -->
+      <section class="box">
+        <div class="hd">
+          <div class="left">
+            <span class="badge" id="modeBadge">模式：塔罗</span>
+            <span class="badge" id="dateBadge"></span>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="btnDraw">🎴 抽一张</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="cardArea">
+            <div class="deck" aria-label="抽牌区域">
+              <div class="spark"></div>
+              <div class="tarot" id="tarot">
+                <div class="back">
+                  <div class="sigil"><span>✦</span></div>
+                  <div style="font-weight:700; letter-spacing:.2px;">点击「抽一张」</div>
+                  <div class="mini" style="margin-top:8px;">
+                    今日提示会以一张卡的方式出现<br/>
+                    你也可以在右侧写下她的名字 / 主题
+                  </div>
+                </div>
+                <div class="front" id="front">
+                  <div class="pill"><span>主题</span><b id="topicText">今日好运</b></div>
+                  <div class="name" id="cardName">—</div>
+                  <div class="desc" id="cardDesc">—</div>
+                  <div class="advice" id="cardAdvice">—</div>
+                  <div class="pill" style="margin-top:8px;"><span>幸运指数</span><b id="luckText">—</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="row">
+                <label>当前结果</label>
+                <div class="history" id="resultBox" style="max-height:none;">
+                  <div class="hitem">
+                    <div class="hmeta">
+                      <span id="resultMeta">尚未抽卡</span>
+                      <span id="resultTag">—</span>
+                    </div>
+                    <div class="hmain" id="resultMain">
+                      点击「抽一张」，就会翻出今日卡牌 ✨
+                    </div>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:10px;">
+                  <button class="btn" id="btnCopy">📋 复制结果</button>
+                  <button class="btn" id="btnRedraw">🔁 再抽一次</button>
+                </div>
+                <div class="hint">小技巧：你可以把“抽到的结果”发给她，再加一句你自己的话，会更甜。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Settings + History -->
+      <aside class="box">
+        <div class="hd">
+          <div class="left">
+            <span class="badge">设置</span>
+            <span class="badge">可自定义卡牌</span>
+          </div>
+        </div>
+        <div class="side">
+          <div class="row">
+            <label>模式</label>
+            <div class="field">
+              <select id="mode">
+                <option value="tarot" selected>塔罗（浪漫/神秘）</option>
+                <option value="fortune">小签（可爱/日常）</option>
+              </select>
+              <select id="theme">
+                <option value="love" selected>恋爱 / 心情</option>
+                <option value="study">学习 / 考试</option>
+                <option value="work">工作 / 事业</option>
+                <option value="friend">朋友 / 日常</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label>她的名字（可选）</label>
+            <div class="field">
+              <input id="herName" type="text" placeholder="例如：小陈 / Abby（不填也行）" maxlength="20" />
+            </div>
+            <div class="hint">会显示在结果里，让它更像“专属抽签”。</div>
+          </div>
+
+          <div class="row">
+            <label>抽签历史（本地保存）</label>
+            <div class="history" id="history"></div>
+            <div class="hint">只存在你的浏览器里（LocalStorage），不会上传到任何地方。</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      你可以随意改卡牌文案与样式。需要我帮你做成 “输入名字→生成专属链接” 或 “微信风格页面” 也可以。
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // -----------------------------
+    // Data
+    // -----------------------------
+    const decks = {
+      tarot: {
+        love: [
+          { name:"星星 ✨", desc:"希望与治愈正在靠近。", advice:"今天适合轻轻表达关心：一句“记得吃饭/早点休息”，就很加分。", luck: 92, tag:"温柔" },
+          { name:"恋人 ❤️", desc:"连接、选择与默契。", advice:"别用试探，改用邀请：一起吃个甜品/打个羽毛球，氛围会变好。", luck: 88, tag:"靠近" },
+          { name:"月亮 🌙", desc:"情绪敏感、需要安全感。", advice:"如果她忽冷忽热，先稳住节奏：少一点追问，多一点稳定出现。", luck: 73, tag:"安稳" },
+          { name:"太阳 ☀️", desc:"积极与明亮，适合制造快乐。", advice:"发一个小笑话或一个可爱表情包，让她笑出来就是胜利。", luck: 95, tag:"开心" },
+          { name:"力量 🦁", desc:"温柔的坚定。", advice:"用行动证明靠谱：答应的事情做到，胜过说很多。", luck: 86, tag:"可靠" }
+        ],
+        study: [
+          { name:"魔术师 🎩", desc:"专注与掌控感上升。", advice:"把目标拆小：今天只完成一个小任务，就能获得推进感。", luck: 89, tag:"效率" },
+          { name:"女祭司 📚", desc:"静下来，答案会出现。", advice:"适合复盘与整理笔记，少刷短视频，多做总结。", luck: 80, tag:"沉淀" },
+          { name:"战车 🛡️", desc:"冲刺窗口已到。", advice:"给自己设一个 25 分钟计时器，做完就休息 5 分钟。", luck: 85, tag:"冲刺" }
+        ],
+        work: [
+          { name:"皇帝 👑", desc:"结构化与决断。", advice:"今天适合把事情写成清单，按优先级处理，会很顺。", luck: 87, tag:"掌控" },
+          { name:"节制 🫧", desc:"平衡与合作。", advice:"沟通时多给对方一个台阶，事情更容易推进。", luck: 82, tag:"顺滑" },
+          { name:"命运之轮 🎡", desc:"转机出现。", advice:"留意一个新机会/新消息，可能是你在等的答案。", luck: 90, tag:"转机" }
+        ],
+        friend: [
+          { name:"愚者 🐾", desc:"轻松、玩心与新体验。", advice:"发起一个随性的小邀约：走走、喝饮料、拍照，都很适合。", luck: 91, tag:"轻松" },
+          { name:"世界 🌍", desc:"圆满与好消息。", advice:"今天适合把拖着的事收尾，完成就会很爽。", luck: 88, tag:"圆满" },
+          { name:"正义 ⚖️", desc:"公平与边界。", advice:"该拒绝就礼貌拒绝，保持边界反而更受尊重。", luck: 79, tag:"清晰" }
+        ]
+      },
+      fortune: {
+        love: [
+          { name:"甜甜签 🍬", desc:"今天你一开口，她就想笑。", advice:"发一句：‘我发现你有个超厉害的技能——让人心情变好。’", luck: 93, tag:"甜" },
+          { name:"安心签 🧸", desc:"她需要的是稳定，不是热闹。", advice:"少一点忽然热情，多一点每天都在的关心。", luck: 84, tag:"稳" },
+          { name:"缘分签 🎐", desc:"一件小事会拉近距离。", advice:"把“顺路”变成“专门”：给她带个小零食就很加分。", luck: 87, tag:"靠近" }
+        ],
+        study: [
+          { name:"上岸签 🧠", desc:"状态在线，适合做难题。", advice:"先攻最难那一块，今天你能啃下来。", luck: 88, tag:"冲" },
+          { name:"记忆签 🗂️", desc:"复习效率会提升。", advice:"用“错题本/易错点清单”，收获更明显。", luck: 81, tag:"稳" }
+        ],
+        work: [
+          { name:"顺利签 🧩", desc:"沟通顺，事情顺。", advice:"把需求写清楚再发出去，减少来回。", luck: 86, tag:"顺" },
+          { name:"贵人签 🤝", desc:"有人愿意帮你一把。", advice:"别怕开口求建议，今天会得到好答案。", luck: 90, tag:"助" }
+        ],
+        friend: [
+          { name:"好运签 🍀", desc:"小惊喜会出现。", advice:"去试试新饮料/新店，可能会遇到开心事。", luck: 92, tag:"喜" },
+          { name:"放松签 🫶", desc:"今天适合轻松一点。", advice:"早点休息，别让情绪透支。", luck: 83, tag:"松弛" }
+        ]
+      }
+    };
+
+    // -----------------------------
+    // Helpers
+    // -----------------------------
+    const $ = (id) => document.getElementById(id);
+    const toast = $("toast");
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1400);
+    }
+    function pad(n){ return String(n).padStart(2,"0"); }
+    function nowStr(){
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function randPick(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    // Simple beep (no external audio file)
+    let soundOn = true;
+    let audioCtx;
+    function beep(freq=880, duration=0.06){
+      if(!soundOn) return;
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.value = 0.02;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        setTimeout(()=>{ o.stop(); }, duration*1000);
+      }catch(e){
+        // ignore
+      }
+    }
+
+    // -----------------------------
+    // State
+    // -----------------------------
+    const LS_KEY = "lucky_draw_history_v1";
+    function loadHistory(){
+      try{
+        return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+      }catch{
+        return [];
+      }
+    }
+    function saveHistory(list){
+      localStorage.setItem(LS_KEY, JSON.stringify(list));
+    }
+    let history = loadHistory();
+
+    // -----------------------------
+    // Render history
+    // -----------------------------
+    function renderHistory(){
+      const el = $("history");
+      if(history.length === 0){
+        el.innerHTML = `<div style="color:var(--muted);font-size:12px;line-height:1.6;">还没有历史记录，先抽一张吧 ✨</div>`;
+        return;
+      }
+      el.innerHTML = history.slice(0, 30).map(item => {
+        return `
+          <div class="hitem">
+            <div class="hmeta">
+              <span>${item.time}</span>
+              <span>${item.modeLabel} · ${item.themeLabel}</span>
+            </div>
+            <div class="hmain">
+              ${item.title}（幸运 ${item.luck}）<br/>
+              <span style="color:var(--muted)">${item.desc}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // -----------------------------
+    // Draw logic
+    // -----------------------------
+    function getLabels(mode, theme){
+      const modeLabel = mode === "tarot" ? "塔罗" : "小签";
+      const themeLabelMap = { love:"恋爱/心情", study:"学习/考试", work:"工作/事业", friend:"朋友/日常" };
+      return { modeLabel, themeLabel: themeLabelMap[theme] || "今日" };
+    }
+
+    function draw(){
+      const mode = $("mode").value;
+      const theme = $("theme").value;
+      const herName = $("herName").value.trim();
+
+      const pool = (decks[mode] && decks[mode][theme]) ? decks[mode][theme] : [];
+      if(pool.length === 0){
+        showToast("该模式/主题暂无卡牌数据");
+        return;
+      }
+
+      const picked = randPick(pool);
+      const luck = clamp(picked.luck, 1, 99);
+
+      // Update UI
+      $("topicText").textContent = ({"love":"恋爱/心情","study":"学习/考试","work":"工作/事业","friend":"朋友/日常"})[theme] || "今日好运";
+      $("cardName").textContent = picked.name;
+      $("cardDesc").textContent = picked.desc;
+      $("cardAdvice").textContent = picked.advice;
+      $("luckText").textContent = luck;
+
+      const tarot = $("tarot");
+      tarot.classList.remove("flip");
+      tarot.classList.remove("shake");
+      void tarot.offsetWidth; // reflow
+      tarot.classList.add("flip");
+
+      beep(660,0.05); setTimeout(()=>beep(990,0.05), 110);
+
+      const { modeLabel, themeLabel } = getLabels(mode, theme);
+      const who = herName ? `给 ${herName} 的专属抽签` : "今日抽签";
+      const meta = `${who} · ${nowStr()}`;
+      const tag = `${modeLabel} · ${themeLabel} · ${picked.tag || "提示"}`;
+
+      $("resultMeta").textContent = meta;
+      $("resultTag").textContent = tag;
+      $("resultMain").innerHTML = `
+        <b>${picked.name}</b>（幸运指数：<b>${luck}</b>）<br/>
+        ${picked.desc}<br/>
+        <span style="color:var(--muted)">建议：</span>${picked.advice}
+      `;
+
+      // Save history
+      const item = {
+        time: nowStr(),
+        mode, theme, modeLabel, themeLabel,
+        title: picked.name,
+        desc: picked.desc,
+        advice: picked.advice,
+        luck,
+        herName
+      };
+      history.unshift(item);
+      history = history.slice(0, 50);
+      saveHistory(history);
+      renderHistory();
+    }
+
+    // -----------------------------
+    // Share / Copy
+    // -----------------------------
+    function currentText(){
+      const meta = $("resultMeta").textContent;
+      const tag = $("resultTag").textContent;
+      const card = $("cardName").textContent;
+      const desc = $("cardDesc").textContent;
+      const advice = $("cardAdvice").textContent;
+      const luck = $("luckText").textContent;
+      return `${meta}\n${tag}\n\n${card}（幸运指数：${luck}）\n${desc}\n建议：${advice}`;
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("已复制 ✅");
+      }catch{
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("已复制 ✅");
+      }
+    }
+
+    // -----------------------------
+    // Init
+    // -----------------------------
+    function updateBadges(){
+      const mode = $("mode").value;
+      const theme = $("theme").value;
+      const { modeLabel, themeLabel } = getLabels(mode, theme);
+      $("modeBadge").textContent = `模式：${modeLabel} · ${themeLabel}`;
+    }
+    function setDateBadge(){
+      const d = new Date();
+      const weekdays = "日一二三四五六";
+      $("dateBadge").textContent = `今天：${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} 周${weekdays[d.getDay()]}`;
+    }
+
+    $("btnDraw").addEventListener("click", draw);
+    $("btnRedraw").addEventListener("click", ()=>{
+      $("tarot").classList.add("shake");
+      beep(440,0.05);
+      setTimeout(draw, 220);
+    });
+
+    $("btnCopy").addEventListener("click", ()=>{
+      copyText(currentText());
+    });
+
+    $("btnShare").addEventListener("click", async ()=>{
+      const text = currentText();
+      const url = location.href;
+      if(navigator.share){
+        try{
+          await navigator.share({ title:"今日抽签", text, url });
+        }catch{
+          // ignore
+        }
+      }else{
+        await copyText(`${text}\n\n链接：${url}`);
+      }
+    });
+
+    $("btnReset").addEventListener("click", ()=>{
+      history = [];
+      saveHistory(history);
+      renderHistory();
+      showToast("已清空历史");
+    });
+
+    $("btnSound").addEventListener("click", ()=>{
+      soundOn = !soundOn;
+      $("btnSound").textContent = soundOn ? "🔈 音效：开" : "🔇 音效：关";
+      showToast(soundOn ? "音效已开启" : "音效已关闭");
+      if(soundOn) beep(880,0.06);
+    });
+
+    $("mode").addEventListener("change", ()=>{ updateBadges(); });
+    $("theme").addEventListener("change", ()=>{ updateBadges(); });
+
+    setDateBadge();
+    updateBadges();
+    renderHistory();
+  </script>
+</body>
+</html>
